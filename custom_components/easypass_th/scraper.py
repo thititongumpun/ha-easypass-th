@@ -344,9 +344,16 @@ class EasyPassScraper:
             except EasyPassConnectionError as exc:
                 _LOGGER.warning("Auto top-up fetch failed: %s", exc)
                 break
-            rows = (data.get("easyPassCardsData") or {}).get("data") or []
+            # Optional extra call: an unexpected JSON shape must not fail the poll.
+            block = data.get("easyPassCardsData") if isinstance(data, dict) else None
+            rows = block.get("data") if isinstance(block, dict) else None
+            if not isinstance(rows, list):
+                _LOGGER.warning("Auto top-up response has an unexpected shape; skipping.")
+                break
             added = 0
             for row in rows:
+                if not isinstance(row, dict):
+                    continue
                 serial = row.get("SmartcardID")
                 if not serial or serial in values:
                     continue

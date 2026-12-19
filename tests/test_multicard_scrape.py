@@ -159,3 +159,20 @@ def test_autotopup_failure_does_not_break_poll(monkeypatch):
     cards = {c.serial_number: c for c in s._scrape_cards(history_days=30)}
     assert cards["S2"].balance == 1085.5
     assert cards["S2"].autotopup_amount is None
+
+
+@pytest.mark.parametrize("body", [None, {"easyPassCardsData": []}, {"easyPassCardsData": {"data": ["x", None]}}])
+def test_autotopup_bad_shape_does_not_break_poll(monkeypatch, body):
+    monkeypatch.setattr(scraper_mod, "_bangkok_today", lambda: date(2026, 11, 19))
+
+    class Odd(_Session):
+        def get(self, url, params=None, **kw):
+            if url == const.AUTOTOPUP_API_URL:
+                return _Resp(url, data=body)
+            return super().get(url, params=params, **kw)
+
+    s = scraper_mod.EasyPassScraper("u", "p")
+    s._session = Odd()
+    cards = {c.serial_number: c for c in s._scrape_cards(history_days=30)}
+    assert cards["S1"].balance == 200.0
+    assert cards["S1"].autotopup_amount is None
