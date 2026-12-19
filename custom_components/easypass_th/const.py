@@ -9,6 +9,7 @@ LOGIN_URL = BASE_URL + "/"                      # GET – login page (harvests _
 LOGIN_POST_URL = f"{BASE_URL}/eservice/login"   # POST – AJAX login endpoint
 CARD_LIST_URL = f"{BASE_URL}/eservice/easypasscardlist"          # GET – page (for CSRF token)
 CARD_API_URL = f"{BASE_URL}/eservice/easypasscardlist/get-all"   # GET – JSON API
+AUTOTOPUP_API_URL = f"{BASE_URL}/eservice/easypasscardlist/get-all-with-autotopup"  # GET – same as get-all + autotopup_value
 CARD_INFO_URL = CARD_API_URL
 USAGE_API_URL = f"{BASE_URL}/eservice/easypasscardlist/usage"    # POST – transaction history
 
@@ -48,6 +49,7 @@ SENSOR_MONTHLY_SPEND = "monthly_spend"
 SENSOR_LAST_TOLL_LOCATION = "last_toll_location"
 SENSOR_REWARD_POINTS = "reward_points"
 SENSOR_CARD_STATUS = "card_status"
+SENSOR_AUTOTOPUP = "autotopup"
 
 # --- Sensor display names ---
 SENSOR_NAMES = {
@@ -62,6 +64,7 @@ SENSOR_NAMES = {
     SENSOR_LAST_TOLL_LOCATION: "Easy Pass Last Toll Location",
     SENSOR_REWARD_POINTS:      "Easy Pass Reward Points",
     SENSOR_CARD_STATUS:        "Easy Pass Card Status",
+    SENSOR_AUTOTOPUP:          "Easy Pass Auto Top-up",
 }
 
 # --- Icons ---
@@ -77,6 +80,7 @@ SENSOR_ICONS = {
     SENSOR_LAST_TOLL_LOCATION: "mdi:map-marker",
     SENSOR_REWARD_POINTS:      "mdi:star-circle",
     SENSOR_CARD_STATUS:        "mdi:card-bulleted-outline",
+    SENSOR_AUTOTOPUP:          "mdi:cash-sync",
 }
 
 # --- Error strings ---

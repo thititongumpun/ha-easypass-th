@@ -67,6 +67,7 @@ class EasyPassCard:
     tag_status_text: str = ""           # TagStatusText, e.g. "บัตรพร้อมใช้งาน"
     tag_action: Optional[int] = None    # TagAction (portal shows 3 as a silver/frozen card)
     tag_action_text: str = ""           # TagActionText, e.g. "ปกติ"
+    autotopup_amount: Optional[float] = None  # get-all-with-autotopup .autotopup_value (0 = off)
     history_start: Optional[date] = None   # first day of the selected history window
     month_start: Optional[date] = None     # 1st of the current month (Bangkok time)
 

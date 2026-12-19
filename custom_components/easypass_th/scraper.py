@@ -31,6 +31,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from .const import (
+    AUTOTOPUP_API_URL,
     BASE_URL,
     CARD_API_URL,
     CARD_LIST_URL,
@@ -283,6 +284,10 @@ class EasyPassScraper:
 
         _LOGGER.debug("Total cards collected across pages: %d", len(cards))
 
+        autotopup = self._fetch_autotopup(csrf_token) if cards else {}
+        for card in cards:
+            card.autotopup_amount = autotopup.get(card.serial_number)
+
         # Fetch usage history for each card that has a cust_acct_id
         today = _bangkok_today()
         month_start = today.replace(day=1)
@@ -297,13 +302,13 @@ class EasyPassScraper:
 
         return cards
 
-    def _fetch_card_page(self, csrf_token: str, page: int) -> dict:
+    def _fetch_card_page(self, csrf_token: str, page: int, url: str = CARD_API_URL) -> dict:
         """Fetch one paginated card API response."""
         assert self._session is not None
 
         try:
             api_resp = self._session.get(
-                CARD_API_URL,
+                url,
                 params={"_token": csrf_token, "page": page},
                 headers={
                     "X-Requested-With": "XMLHttpRequest",
@@ -325,6 +330,34 @@ class EasyPassScraper:
 
         _LOGGER.debug("Card API response keys: %s", list(data.keys()) if isinstance(data, dict) else type(data))
         return data
+
+    def _fetch_autotopup(self, csrf_token: str) -> dict[str, float]:
+        """Map SmartcardID → autotopup_value from get-all-with-autotopup.
+
+        That endpoint lacks Reward_Point, so it supplements get-all instead of
+        replacing it. Failures are logged and never fail the poll.
+        """
+        values: dict[str, float] = {}
+        for page in range(1, _MAX_PAGES + 1):
+            try:
+                data = self._fetch_card_page(csrf_token, page, url=AUTOTOPUP_API_URL)
+            except EasyPassConnectionError as exc:
+                _LOGGER.warning("Auto top-up fetch failed: %s", exc)
+                break
+            rows = (data.get("easyPassCardsData") or {}).get("data") or []
+            added = 0
+            for row in rows:
+                serial = row.get("SmartcardID")
+                if not serial or serial in values:
+                    continue
+                try:
+                    values[serial] = float(str(row["autotopup_value"]).replace(",", ""))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                added += 1
+            if not added:
+                break
+        return values
 
     # ------------------------------------------------------------------
     # Parsing helpers  –– ADAPT THESE to match actual site HTML

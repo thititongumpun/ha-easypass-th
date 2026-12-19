@@ -41,6 +41,11 @@ GET_ALL = {
     ],
 }
 
+AUTOTOPUP = {"easyPassCardsData": {"data": [
+    {"SmartcardID": "S1", "autotopup_value": 0},
+    {"SmartcardID": "S2", "autotopup_value": "500"},
+]}}
+
 USAGE = {
     "B1": [  # 1 Oct toll (outside "this month"), 2 Nov tolls, 1 Nov top-up
         ("31/10/2026 20:45:58", TOLL, "60.00"),
@@ -76,6 +81,8 @@ class _Session:
         if url == const.CARD_API_URL:
             # Page 2 repeats page 1, which stops pagination.
             return _Resp(url, data=GET_ALL)
+        if url == const.AUTOTOPUP_API_URL:
+            return _Resp(url, data=AUTOTOPUP)
         raise AssertionError(url)
 
     def post(self, url, data=None, **_):
@@ -129,3 +136,26 @@ def test_card_status_parsed_per_card(scraped):
     s1, s2 = cards["S1"], cards["S2"]
     assert (s1.tag_status, s1.tag_status_text, s1.tag_action, s1.tag_action_text) == (2, "บัตรพร้อมใช้งาน", 1, "ปกติ")
     assert (s2.tag_status, s2.tag_action, s2.tag_status_text) == (9, 3, "ระงับ")  # "9" string → int
+
+
+def test_autotopup_joined_by_serial(scraped):
+    _, cards = scraped
+    assert cards["S1"].autotopup_amount == 0.0
+    assert cards["S2"].autotopup_amount == 500.0
+    assert cards["S1"].reward_points == 1509  # still from get-all
+
+
+def test_autotopup_failure_does_not_break_poll(monkeypatch):
+    monkeypatch.setattr(scraper_mod, "_bangkok_today", lambda: date(2026, 11, 19))
+
+    class Broken(_Session):
+        def get(self, url, params=None, **kw):
+            if url == const.AUTOTOPUP_API_URL:
+                raise scraper_mod.requests.ConnectionError("down")
+            return super().get(url, params=params, **kw)
+
+    s = scraper_mod.EasyPassScraper("u", "p")
+    s._session = Broken()
+    cards = {c.serial_number: c for c in s._scrape_cards(history_days=30)}
+    assert cards["S2"].balance == 1085.5
+    assert cards["S2"].autotopup_amount is None

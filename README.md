@@ -129,7 +129,7 @@ Every card registered to your account becomes a separate HA device:
 
 Changing the selection triggers an immediate coordinator reload and re-fetches data with the new window.
 
-### 11 sensors per card
+### 12 sensors per card
 
 | Entity suffix | Description | Unit | Source |
 |---------------|-------------|------|--------|
@@ -140,6 +140,7 @@ Changing the selection triggers an immediate coordinator reload and re-fetches d
 | `easy_pass_account_owner` | Account holder name | — | get-all API |
 | `easy_pass_m_flow_status` | M-Flow registration status | — | get-all API |
 | `easy_pass_card_status` | Card status text from the portal (e.g. บัตรพร้อมใช้งาน); attributes `tag_status`, `tag_action`, `tag_action_text` | — | get-all API |
+| `easy_pass_auto_top_up` | Auto top-up value the portal shows (0 = off); attribute `enabled` | THB | get-all-with-autotopup API |
 | `easy_pass_monthly_spend` | Toll charges from the 1st of the current month through today (independent of the history range) | THB | Usage history API |
 | `easy_pass_last_toll_location` | Most recent tollgate name | — | Usage history API |
 | `easy_pass_last_transaction` | Date of most recent toll | — | Usage history API |
