@@ -309,7 +309,7 @@ action:
       message: >
         บัตร {{ trigger.to_state.attributes.license_plate }}
         ยอดเงินคงเหลือ {{ trigger.to_state.state }} ฿
-        กรุณาเติมเงินที่ https://member-thaieasypass.exat.co.th
+        กรุณาเติมเงินที่ https://member-thaieasypass.exat.co.th/eservice/easypasscardlist
 ```
 
 ### Transaction history table
