@@ -136,6 +136,24 @@ sections:
                               {% set lt = entity | replace('_easy_pass_balance', '_easy_pass_last_toll_location') %}
                               {{ state_attr(lt, 'txn_date') }} — {{ state_attr(lt, 'amount') }} ฿
                             icon: mdi:map-marker
+                          - type: custom:mushroom-template-card
+                            entity: this.entity_id
+                            primary: >
+                              {{ states(entity | replace('_easy_pass_balance', '_easy_pass_card_status')) }}
+                            secondary: >
+                              สถานะบัตร · {{ state_attr(entity | replace('_easy_pass_balance', '_easy_pass_card_status'), 'tag_action_text') }}
+                            icon: mdi:card-bulleted-outline
+                            icon_color: >
+                              {{ 'green' if states(entity | replace('_easy_pass_balance', '_easy_pass_card_status')) == 'บัตรพร้อมใช้งาน' else 'red' }}
+                          - type: custom:mushroom-template-card
+                            entity: this.entity_id
+                            primary: >
+                              {% set v = states(entity | replace('_easy_pass_balance', '_easy_pass_auto_top_up')) | float(0) %}
+                              {{ (v | round(0) | int ~ ' ฿') if v > 0 else 'ปิด' }}
+                            secondary: เติมเงินอัตโนมัติ
+                            icon: mdi:cash-sync
+                            icon_color: >
+                              {{ 'teal' if states(entity | replace('_easy_pass_balance', '_easy_pass_auto_top_up')) | float(0) > 0 else 'grey' }}
                       - type: gauge
                         entity: this.entity_id
                         name: ยอดเงินคงเหลือ
