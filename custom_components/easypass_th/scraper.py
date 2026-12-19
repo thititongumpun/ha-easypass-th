@@ -56,6 +56,13 @@ def _bangkok_today() -> date:
     return datetime.now(ZoneInfo("Asia/Bangkok")).date()
 
 
+def _to_int(value) -> Optional[int]:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 class EasyPassAuthError(Exception):
     """Raised when credentials are rejected."""
 
@@ -467,6 +474,10 @@ class EasyPassScraper:
             card.mflow_message = (
                 (d.get("easyPassPlusData") or {}).get("mflowRegisterMessage", "")
             )
+            card.tag_status = _to_int(d.get("TagStatus"))
+            card.tag_status_text = d.get("TagStatusText") or ""
+            card.tag_action = _to_int(d.get("TagAction"))
+            card.tag_action_text = d.get("TagActionText") or ""
             card.cust_acct_id = acct_id(d) or acct_ids.get(card.serial_number, "")
             _LOGGER.debug("Card %s raw fields: %s", card.serial_number, sorted(d.keys()))
             if not card.cust_acct_id:

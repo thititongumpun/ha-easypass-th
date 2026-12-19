@@ -23,6 +23,7 @@ from .const import (
     DOMAIN,
     MANUFACTURER,
     SENSOR_BALANCE,
+    SENSOR_CARD_STATUS,
     SENSOR_ICONS,
     SENSOR_LAST_TOLL_LOCATION,
     SENSOR_LAST_TOPUP,
@@ -339,6 +340,29 @@ class EasyPassRewardPointsSensor(EasyPassSensorBase):
         return card.reward_points if card else None
 
 
+class EasyPassCardStatusSensor(EasyPassSensorBase):
+    """Card status text from the portal (TagStatusText), raw codes as attributes."""
+
+    def __init__(self, coordinator: EasyPassCoordinator, entry: ConfigEntry, card_id: str) -> None:
+        super().__init__(coordinator, entry, card_id, SENSOR_CARD_STATUS)
+
+    @property
+    def native_value(self) -> Optional[str]:
+        card = self._card
+        return (card.tag_status_text or None) if card else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        card = self._card
+        if not card:
+            return {}
+        return {
+            "tag_status": card.tag_status,
+            "tag_action": card.tag_action,
+            "tag_action_text": card.tag_action_text,
+        }
+
+
 # Ordered list used by async_setup_entry to create all sensors per card
 _SENSOR_CLASSES = [
     EasyPassBalanceSensor,
@@ -351,4 +375,5 @@ _SENSOR_CLASSES = [
     EasyPassMonthlySpendSensor,
     EasyPassLastTollLocationSensor,
     EasyPassRewardPointsSensor,
+    EasyPassCardStatusSensor,
 ]

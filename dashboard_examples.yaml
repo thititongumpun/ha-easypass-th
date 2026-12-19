@@ -238,3 +238,24 @@ fill_container: true
 #         บัตร {{ trigger.to_state.attributes.license_plate }}
 #         ยอดเงินคงเหลือ {{ trigger.to_state.state }} ฿
 #         กรุณาเติมเงินที่ https://member-thaieasypass.exat.co.th
+
+
+# =============================================================================
+# AUTOMATION — แจ้งเตือนเมื่อสถานะบัตรไม่ใช่ "บัตรพร้อมใช้งาน"
+# =============================================================================
+# alias: Easy Pass บัตรมีปัญหา
+# trigger:
+#   - platform: state
+#     entity_id: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_card_status
+#     not_from: ["unknown", "unavailable"]
+#     not_to: ["unknown", "unavailable"]   # a portal outage is not a card problem
+# condition:
+#   - condition: template
+#     value_template: "{{ trigger.to_state.state != 'บัตรพร้อมใช้งาน' }}"
+# action:
+#   - service: notify.mobile_app_your_phone
+#     data:
+#       title: "⚠️ Easy Pass สถานะบัตรเปลี่ยน"
+#       message: >
+#         บัตร {{ trigger.to_state.attributes.friendly_name }}
+#         สถานะ {{ trigger.to_state.state }}

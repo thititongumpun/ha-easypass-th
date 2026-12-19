@@ -63,6 +63,10 @@ class EasyPassCard:
     cust_acct_id: str = ""          # account ID used for usage history API
     usage_history: list = field(default_factory=list)  # list[EasyPassTransaction]
     reward_points: Optional[int] = None                # easyPassCardsDataDropdown.Reward_Point
+    tag_status: Optional[int] = None    # TagStatus
+    tag_status_text: str = ""           # TagStatusText, e.g. "บัตรพร้อมใช้งาน"
+    tag_action: Optional[int] = None    # TagAction (portal shows 3 as a silver/frozen card)
+    tag_action_text: str = ""           # TagActionText, e.g. "ปกติ"
     history_start: Optional[date] = None   # first day of the selected history window
     month_start: Optional[date] = None     # 1st of the current month (Bangkok time)
 

@@ -29,9 +29,11 @@ TOLL, TOPUP = "ผ่านทาง", "เติมเงิน"
 GET_ALL = {
     "easyPassCardsData": {"data": [
         {"SmartcardID": "S1", "PlateNo": "1กก 1111", "PlateProvince": "กรุงเทพมหานคร",
-         "AC_Balance": "200.00", "CustomerID": "A100", "AccountNumber": "B1"},
+         "AC_Balance": "200.00", "CustomerID": "A100", "AccountNumber": "B1",
+         "TagStatus": 2, "TagStatusText": "บัตรพร้อมใช้งาน", "TagAction": 1, "TagActionText": "ปกติ"},
         {"SmartcardID": "S2", "PlateNo": "2ขข 2222", "PlateProvince": "นนทบุรี",
-         "AC_Balance": "1,085.50", "CustomerID": "A100", "AccountNumber": "B2"},
+         "AC_Balance": "1,085.50", "CustomerID": "A100", "AccountNumber": "B2",
+         "TagStatus": "9", "TagStatusText": "ระงับ", "TagAction": 3, "TagActionText": "อายัด"},
     ]},
     "easyPassCardsDataDropdown": [
         {"SmartcardID": "S1", "Reward_Point": "1509"},
@@ -120,3 +122,10 @@ def test_history_and_monthly_spend_are_per_card(scraped):
     assert [t.txn_date[:10] for t in s1.history] == ["01/11/2026", "14/11/2026", "15/11/2026"]
     assert all(t.txn_date[:10] != "31/10/2026" for t in s2.history)
     assert s1.monthly_toll_spend + s2.monthly_toll_spend == 1280.0  # dashboard month total
+
+
+def test_card_status_parsed_per_card(scraped):
+    _, cards = scraped
+    s1, s2 = cards["S1"], cards["S2"]
+    assert (s1.tag_status, s1.tag_status_text, s1.tag_action, s1.tag_action_text) == (2, "บัตรพร้อมใช้งาน", 1, "ปกติ")
+    assert (s2.tag_status, s2.tag_action, s2.tag_status_text) == (9, 3, "ระงับ")  # "9" string → int
