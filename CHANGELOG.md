@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.0.8] - 2026-12-19
+
+### Added
+- **Card Status** sensor per card: the portal's status text (e.g. บัตรพร้อมใช้งาน), with `tag_status`, `tag_action`, `tag_action_text` attributes.
+- **Auto Top-up** sensor per card (THB, 0 = off) from the portal's auto top-up list, with an `enabled` attribute. If that extra request fails, only this sensor is unknown.
+- Example automation that alerts when a card's status is no longer "บัตรพร้อมใช้งาน".
+
+### Docs
+- Low-balance alert example links to the card list page.
+- Dashboard examples use a `PLATE` placeholder slug.
+
+---
+
 ## [1.0.7] - 2026-11-19
 
 ### Added

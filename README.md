@@ -15,6 +15,13 @@ Supports **multiple cards** on a single account — each card appears as its own
 
 ---
 
+## What's new in 1.0.8
+
+| # | Change | Details |
+|---|--------|---------|
+| 1 | **Card Status sensor** | `easy_pass_card_status` shows the portal's card status (e.g. บัตรพร้อมใช้งาน); example automation alerts when it changes |
+| 2 | **Auto Top-up sensor** | `easy_pass_auto_top_up` shows the auto top-up value the portal shows (0 = off) |
+
 ## What's new in 1.0.7
 
 | # | Change | Details |
