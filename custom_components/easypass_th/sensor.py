@@ -22,7 +22,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import (
     DOMAIN,
     MANUFACTURER,
-    SENSOR_AUTOTOPUP,
     SENSOR_BALANCE,
     SENSOR_CARD_STATUS,
     SENSOR_ICONS,
@@ -364,28 +363,6 @@ class EasyPassCardStatusSensor(EasyPassSensorBase):
         }
 
 
-class EasyPassAutoTopupSensor(EasyPassSensorBase):
-    """Auto top-up value the portal shows for the card (0 = off)."""
-
-    def __init__(self, coordinator: EasyPassCoordinator, entry: ConfigEntry, card_id: str) -> None:
-        super().__init__(coordinator, entry, card_id, SENSOR_AUTOTOPUP)
-        self._attr_native_unit_of_measurement = "THB"
-        self._attr_device_class = SensorDeviceClass.MONETARY
-        self._attr_suggested_display_precision = 0
-
-    @property
-    def native_value(self) -> Optional[float]:
-        card = self._card
-        return card.autotopup_amount if card else None
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        card = self._card
-        if not card or card.autotopup_amount is None:
-            return {}
-        return {"enabled": card.autotopup_amount > 0}
-
-
 # Ordered list used by async_setup_entry to create all sensors per card
 _SENSOR_CLASSES = [
     EasyPassBalanceSensor,
@@ -399,5 +376,4 @@ _SENSOR_CLASSES = [
     EasyPassLastTollLocationSensor,
     EasyPassRewardPointsSensor,
     EasyPassCardStatusSensor,
-    EasyPassAutoTopupSensor,
 ]

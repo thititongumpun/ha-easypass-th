@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.0.9] - 2026-12-19
+
+### Removed
+- **Auto Top-up** sensor. The portal's `autotopup_value` only reflects auto top-up set up on the portal; auto top-up enabled in the EXAT app showed as 0 (off), which was misleading. The extra `get-all-with-autotopup` request per poll is gone too.
+
+---
+
 ## [1.0.8] - 2026-12-19
 
 ### Added

@@ -15,6 +15,12 @@ Supports **multiple cards** on a single account — each card appears as its own
 
 ---
 
+## What's new in 1.0.9
+
+| # | Change | Details |
+|---|--------|---------|
+| 1 | **Auto Top-up sensor removed** | The portal only reports auto top-up set up on the portal itself; auto top-up enabled in the EXAT app showed as 0 (off), which was misleading. HA may keep an orphaned `easy_pass_auto_top_up` entity; delete it under Settings → Entities. |
+
 ## What's new in 1.0.8
 
 | # | Change | Details |
@@ -136,7 +142,7 @@ Every card registered to your account becomes a separate HA device:
 
 Changing the selection triggers an immediate coordinator reload and re-fetches data with the new window.
 
-### 12 sensors per card
+### 11 sensors per card
 
 | Entity suffix | Description | Unit | Source |
 |---------------|-------------|------|--------|
@@ -147,7 +153,6 @@ Changing the selection triggers an immediate coordinator reload and re-fetches d
 | `easy_pass_account_owner` | Account holder name | — | get-all API |
 | `easy_pass_m_flow_status` | M-Flow registration status | — | get-all API |
 | `easy_pass_card_status` | Card status text from the portal (e.g. บัตรพร้อมใช้งาน); attributes `tag_status`, `tag_action`, `tag_action_text` | — | get-all API |
-| `easy_pass_auto_top_up` | Auto top-up value the portal shows (0 = off); attribute `enabled` | THB | get-all-with-autotopup API |
 | `easy_pass_monthly_spend` | Toll charges from the 1st of the current month through today (independent of the history range) | THB | Usage history API |
 | `easy_pass_last_toll_location` | Most recent tollgate name | — | Usage history API |
 | `easy_pass_last_transaction` | Date of most recent toll | — | Usage history API |
