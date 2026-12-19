@@ -5,7 +5,7 @@
 #   sensor.easy_pass_<PLATE_SLUG>_easy_pass_balance
 #   select.easy_pass_<PLATE_SLUG>_history_range
 #
-# The example slug below is:  6khkh_5101_krungethphmhaankhr
+# The examples below use the placeholder slug  PLATE
 # Replace it everywhere with YOUR slug. Find it in:
 #   Developer Tools → States → filter "easy_pass"
 #
@@ -169,25 +169,25 @@ cards:
     heading: ข้อมูลบัตร
     heading_style: title
   - type: custom:mushroom-entity-card
-    entity: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_license_plate
+    entity: sensor.easy_pass_PLATE_easy_pass_license_plate
     name: ทะเบียนรถ
     icon: mdi:car
     icon_color: blue
     fill_container: true
   - type: custom:mushroom-entity-card
-    entity: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_card_serial
+    entity: sensor.easy_pass_PLATE_easy_pass_card_serial
     name: หมายเลขการ์ด (S/N)
     icon: mdi:card-account-details
     icon_color: purple
     fill_container: true
   - type: custom:mushroom-entity-card
-    entity: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_account_owner
+    entity: sensor.easy_pass_PLATE_easy_pass_account_owner
     name: เจ้าของบัตร
     icon: mdi:account
     icon_color: indigo
     fill_container: true
   - type: custom:mushroom-entity-card
-    entity: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_m_flow_status
+    entity: sensor.easy_pass_PLATE_easy_pass_m_flow_status
     name: สถานะ M-Flow
     icon: mdi:highway
     icon_color: teal
@@ -200,11 +200,11 @@ cards:
 type: custom:mushroom-chips-card
 chips:
   - type: entity
-    entity: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_balance
+    entity: sensor.easy_pass_PLATE_easy_pass_balance
     icon: mdi:cash
     content_info: state
   - type: entity
-    entity: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_license_plate
+    entity: sensor.easy_pass_PLATE_easy_pass_license_plate
     icon: mdi:car
     content_info: state
 
@@ -215,7 +215,7 @@ chips:
 # Entity name is "<plate>_history_range" (NOT "..._easy_pass_history_range").
 # =============================================================================
 type: custom:mushroom-select-card
-entity: select.easy_pass_6khkh_5101_krungethphmhaankhr_history_range
+entity: select.easy_pass_PLATE_history_range
 name: ช่วงเวลาประวัติ
 icon: mdi:history
 icon_color: blue
@@ -228,7 +228,7 @@ fill_container: true
 # alias: Easy Pass ยอดเงินต่ำ
 # trigger:
 #   - platform: numeric_state
-#     entity_id: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_balance
+#     entity_id: sensor.easy_pass_PLATE_easy_pass_balance
 #     below: 100
 # action:
 #   - service: notify.mobile_app_your_phone
@@ -246,7 +246,7 @@ fill_container: true
 # alias: Easy Pass บัตรมีปัญหา
 # trigger:
 #   - platform: state
-#     entity_id: sensor.easy_pass_6khkh_5101_krungethphmhaankhr_easy_pass_card_status
+#     entity_id: sensor.easy_pass_PLATE_easy_pass_card_status
 #     not_from: ["unknown", "unavailable"]
 #     not_to: ["unknown", "unavailable"]   # a portal outage is not a card problem
 # condition:
