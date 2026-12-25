@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased]
+## [1.0.10] - 2026-12-25
 
 ### Fixed
 - A changed password found at Home Assistant startup now asks for the new password. Before, setup kept retrying the old password and never asked.
