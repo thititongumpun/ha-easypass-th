@@ -17,6 +17,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Monthly spend shows 0 instead of unknown in a month without tolls, such as on the 1st.
 - Reward points are matched to the card by its serial number, not by its position in the portal's list.
 - Card devices no longer point to a parent device that does not exist, and no longer show a fixed version "1.0.0".
+- Logs no longer contain names, plates, card numbers, account IDs, the login or raw portal responses, so they are safe to paste into an issue.
 
 ---
 

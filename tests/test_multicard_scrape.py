@@ -166,3 +166,44 @@ def test_reward_points_follow_the_card_not_the_position():
     swapped = {**GET_ALL, "easyPassCardsDataDropdown": GET_ALL["easyPassCardsDataDropdown"][::-1]}
     cards = scraper_mod.EasyPassScraper("u", "p")._parse_cards(swapped)
     assert {c.serial_number: c.reward_points for c in cards} == {"S1": 1509, "S2": 320}
+
+
+def test_logs_hold_no_personal_data(monkeypatch, caplog):
+    caplog.set_level("DEBUG")
+    monkeypatch.setattr(scraper_mod, "_bangkok_today", lambda: date(2026, 11, 19))
+    page = {"data": [
+        {"SmartcardID": "S1", "PlateNo": "1กก 1111", "Given_Name": "Somchai", "CustomerID": "A100"},
+        {"Given_Name": "Somying", "CustomerID": "A200"},  # no serial or plate: the warning path
+        {"SmartcardID": "S3", "Family_Name": "Jaidee"},  # no account ID: the other warning
+    ]}
+    s = scraper_mod.EasyPassScraper("me@example.com", "hunter2")
+    s._session = _Session()
+    s._session.usage_reply = {"data": {"tag_usage": [], "owner": "Somchai"}}
+    s._session.get = lambda url, params=None, **_: (
+        _Resp(url, data={"easyPassCardsData": page}) if url == const.CARD_API_URL
+        else _Resp(url, '<html><head><meta name="csrf-token" content="tok-secret"></head></html>')
+    )
+    s._scrape_cards()
+
+    assert "Card 2 has no serial" in caplog.text and "No account ID for card 3" in caplog.text
+    for private in ("Somchai", "Somying", "Jaidee", "1111", "A100", "A200", "S1", "S3", "tok-secret"):
+        assert private not in caplog.text
+
+
+def test_login_logs_hold_no_values(monkeypatch, caplog):
+    caplog.set_level("DEBUG")
+    s = scraper_mod.EasyPassScraper("me@example.com", "hunter2")
+
+    class Login:
+        def get(self, url, **_):
+            return _Resp(url, '<input name="_token" value="tok-secret">')
+
+        def post(self, url, **_):
+            return _Resp(url, data={"user": {"name": "Somchai"}, "id": 12345})
+
+    monkeypatch.setattr(s, "_make_session", Login)
+    with pytest.raises(scraper_mod.EasyPassAuthError) as err:
+        s._do_login()
+    for private in ("me@example.com", "hunter2", "Somchai", "12345", "tok-secret"):
+        assert private not in caplog.text + str(err.value)
+    assert "name: str" in caplog.text  # still enough to see what the portal changed

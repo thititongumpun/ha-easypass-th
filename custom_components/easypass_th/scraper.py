@@ -56,6 +56,13 @@ def _bangkok_today() -> date:
     return datetime.now(ZoneInfo("Asia/Bangkok")).date()
 
 
+def _shape(data) -> str:
+    """Field names without values: people paste logs into public issues."""
+    if isinstance(data, dict):
+        return "{" + ", ".join(f"{k}: {_shape(v) if isinstance(v, dict) else type(v).__name__}" for k, v in data.items()) + "}"
+    return type(data).__name__
+
+
 def _to_int(value) -> Optional[int]:
     try:
         return int(value)
@@ -147,7 +154,7 @@ class EasyPassScraper:
 
     def _do_login(self) -> None:
         """Perform a fresh login, storing auth cookies in self._session."""
-        _LOGGER.debug("Logging in as %s", self._username)
+        _LOGGER.debug("Logging in.")
         session = self._make_session()
 
         # Step 1: GET login page to harvest anti-CSRF token
@@ -193,7 +200,7 @@ class EasyPassScraper:
         # Step 3: Parse JSON response
         try:
             result = resp.json()
-            _LOGGER.debug("Login response JSON: %s", result)
+            _LOGGER.debug("Login response: %s", _shape(result))
         except Exception:
             content_type = resp.headers.get("Content-Type", "")
             if "text/html" in content_type:
@@ -215,9 +222,9 @@ class EasyPassScraper:
             _LOGGER.error("Login rejected by server: %s", error_msg)
             raise EasyPassAuthError(f"Invalid credentials: {error_msg}")
         else:
-            # Dump the full response so we can adapt
-            _LOGGER.error("Unrecognised login response: %s", result)
-            raise EasyPassAuthError(f"Login failed – unexpected response: {result}")
+            # The field names are enough to adapt to a changed portal
+            _LOGGER.error("Unrecognised login response: %s", _shape(result))
+            raise EasyPassAuthError(f"Login failed – unexpected response: {_shape(result)}")
 
         self._session = session
         self._login_attempts = 0
@@ -249,7 +256,7 @@ class EasyPassScraper:
             raise EasyPassSessionExpiredError()
 
         csrf_token = self._extract_csrf_meta(page_resp.text)
-        _LOGGER.debug("Card page CSRF token: %s…", csrf_token[:10] if csrf_token else "NONE")
+        _LOGGER.debug("Card page CSRF token %s.", "found" if csrf_token else "missing")
 
         # Step 2: call the JSON API. Pages until the API returns an empty page
         # or all cards on a page are duplicates (natural termination).
@@ -407,8 +414,8 @@ class EasyPassScraper:
         tag_usage: list = (data.get("data") or {}).get("tag_usage") or []
         if not tag_usage:
             _LOGGER.debug(
-                "Usage API returned no transactions for %s (%s → %s). Response: %.500s",
-                cust_acct_id, start_date, end_date, data,
+                "Usage API returned no transactions (%s → %s). Response: %s",
+                start_date, end_date, _shape(data),
             )
         transactions = []
         for item in tag_usage:
@@ -423,9 +430,9 @@ class EasyPassScraper:
                 )
                 transactions.append(txn)
             except (ValueError, TypeError) as exc:
-                _LOGGER.debug("Skipping malformed transaction row: %s — %s", item, exc)
+                _LOGGER.debug("Skipping malformed transaction row: %s — %s", _shape(item), type(exc).__name__)
 
-        _LOGGER.debug("Fetched %d transactions for %s", len(transactions), cust_acct_id)
+        _LOGGER.debug("Fetched %d transactions.", len(transactions))
         return transactions
 
     @staticmethod
@@ -470,7 +477,7 @@ class EasyPassScraper:
         }
 
         results: list[EasyPassCard] = []
-        for d in raw_cards:
+        for number, d in enumerate(raw_cards, 1):  # logs name a card by its place in the list
             card = EasyPassCard()
             card.serial_number = d.get("SmartcardID", "")
             card.license_plate = (
@@ -488,19 +495,18 @@ class EasyPassScraper:
             card.tag_action = _to_int(d.get("TagAction"))
             card.tag_action_text = d.get("TagActionText") or ""
             card.cust_acct_id = acct_id(d) or acct_ids.get(card.serial_number, "")
-            _LOGGER.debug("Card %s raw fields: %s", card.serial_number, sorted(d.keys()))
+            _LOGGER.debug("Card %d fields: %s", number, sorted(d.keys()))
             if not card.cust_acct_id:
                 _LOGGER.warning(
-                    "No account ID for card %s — transaction history sensors will be "
+                    "No account ID for card %d — transaction history sensors will be "
                     "unknown. Available fields: %s",
-                    card.serial_number or card.license_plate, sorted(d.keys()),
+                    number, sorted(d.keys()),
                 )
 
             if not card.is_valid():
-                _LOGGER.warning("Parsed card has no serial or license plate. Entry: %s", d)
+                _LOGGER.warning("Card %d has no serial or license plate. Fields: %s", number, sorted(d.keys()))
             else:
                 results.append(card)
-                _LOGGER.debug("Parsed card: %s", card)
 
         # Reward points are only in the dropdown list, which can be in another order
         points = {c.get("SmartcardID"): _to_int(c.get("Reward_Point")) for c in dropdown}
