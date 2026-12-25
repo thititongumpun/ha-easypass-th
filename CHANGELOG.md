@@ -13,6 +13,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A changed password found at Home Assistant startup now asks for the new password. Before, setup kept retrying the old password and never asked.
 - Opening the re-authentication form no longer logs in once more with the old password.
 - Accounts that use Social/Google login now see their own message during setup, instead of "Cannot connect".
+- One failed history request no longer turns the monthly spend, last toll and last top-up sensors unknown until the next poll.
+- Monthly spend shows 0 instead of unknown in a month without tolls, such as on the 1st.
+- Reward points are matched to the card by its serial number, not by its position in the portal's list.
+- Card devices no longer point to a parent device that does not exist, and no longer show a fixed version "1.0.0".
 
 ---
 

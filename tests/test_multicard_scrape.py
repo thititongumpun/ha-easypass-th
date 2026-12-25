@@ -69,6 +69,7 @@ class _Resp:
 class _Session:
     def __init__(self):
         self.usage_calls = []
+        self.usage_reply = None  # None: the rows in USAGE
 
     def get(self, url, params=None, **_):
         if url == const.CARD_LIST_URL:
@@ -81,6 +82,8 @@ class _Session:
     def post(self, url, data=None, **_):
         assert url == const.USAGE_API_URL
         self.usage_calls.append((data["cust_acct_id"], data["start_date"], data["end_date"]))
+        if self.usage_reply is not None:
+            return _Resp(url, data=self.usage_reply)
         rows = [
             {"row_id": i + 1, "txn_date": d, "txn_desc": desc, "txn_amt": amt,
              "txn_balance": "0", "location": "x"}
@@ -129,3 +132,37 @@ def test_card_status_parsed_per_card(scraped):
     s1, s2 = cards["S1"], cards["S2"]
     assert (s1.tag_status, s1.tag_status_text, s1.tag_action, s1.tag_action_text) == (2, "บัตรพร้อมใช้งาน", 1, "ปกติ")
     assert (s2.tag_status, s2.tag_action, s2.tag_status_text) == (9, 3, "ระงับ")  # "9" string → int
+
+
+def test_failed_history_request_keeps_the_last_good_one(monkeypatch):
+    monkeypatch.setattr(scraper_mod, "_bangkok_today", lambda: date(2026, 11, 19))
+    s = scraper_mod.EasyPassScraper("u", "p")
+    s._session = _Session()
+    s._session.usage_reply = {"message": "error"}
+    assert not s._scrape_cards()[0].usage_loaded  # never read: unknown, not 0
+
+    s._session.usage_reply = None
+    good = s._scrape_cards()[0]
+    s._session.usage_reply = {"message": "error"}
+    kept = s._scrape_cards()[0]
+    assert good.usage_loaded and kept.usage_loaded
+    assert kept.last_toll == good.last_toll and kept.monthly_toll_spend == 60.0
+
+
+def test_month_without_tolls_is_zero_and_drops_last_month(monkeypatch):
+    monkeypatch.setattr(scraper_mod, "_bangkok_today", lambda: date(2026, 11, 30))
+    s = scraper_mod.EasyPassScraper("u", "p")
+    s._session = _Session()
+    s._scrape_cards()
+    monkeypatch.setattr(scraper_mod, "_bangkok_today", lambda: date(2026, 12, 1))
+    s._session.usage_reply = {"data": {"tag_usage": []}}
+    card = s._scrape_cards()[0]
+    assert card.usage_loaded and card.monthly_toll_spend == 0
+    s._session.usage_reply = {"message": "error"}
+    assert s._scrape_cards()[0].monthly_toll_spend == 0
+
+
+def test_reward_points_follow_the_card_not_the_position():
+    swapped = {**GET_ALL, "easyPassCardsDataDropdown": GET_ALL["easyPassCardsDataDropdown"][::-1]}
+    cards = scraper_mod.EasyPassScraper("u", "p")._parse_cards(swapped)
+    assert {c.serial_number: c.reward_points for c in cards} == {"S1": 1509, "S2": 320}
