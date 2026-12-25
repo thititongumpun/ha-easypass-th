@@ -87,6 +87,7 @@ class EasyPassScraper:
         self._password = password
         self._session: Optional[requests.Session] = None
         self._login_attempts = 0
+        self._usage: dict[str, list[EasyPassTransaction]] = {}  # last good history per account
 
     # ------------------------------------------------------------------
     # Public API (called from executor thread by coordinator)
@@ -293,7 +294,12 @@ class EasyPassScraper:
             card.history_start = range_start
             card.month_start = month_start
             if card.cust_acct_id and csrf_token:
-                card.usage_history = self._fetch_usage(card.cust_acct_id, csrf_token, fetch_start, today)
+                usage = self._fetch_usage(card.cust_acct_id, csrf_token, fetch_start, today)
+                if usage is not None:
+                    self._usage[card.cust_acct_id] = usage
+            # A failed request keeps the last good history: one bad poll must not blank the sensors
+            card.usage_history = self._usage.get(card.cust_acct_id, [])
+            card.usage_loaded = card.cust_acct_id in self._usage
 
         return cards
 
@@ -356,12 +362,13 @@ class EasyPassScraper:
         )
 
     def _fetch_usage(self, cust_acct_id: str, csrf_token: str,
-                     start: Optional[date] = None, end: Optional[date] = None) -> list:
+                     start: Optional[date] = None, end: Optional[date] = None) -> Optional[list]:
         """
         POST to /eservice/easypasscardlist/usage to get transaction history.
 
         Fetches from `start` (default: 1st of the month) through `end` (default: today, Bangkok time).
-        Returns list[EasyPassTransaction] sorted oldest-first (as the API returns).
+        Returns list[EasyPassTransaction] sorted oldest-first (as the API returns),
+        or None when the request failed.
         """
         end = end or _bangkok_today()
         start = start or end.replace(day=1)
@@ -391,9 +398,11 @@ class EasyPassScraper:
             )
             resp.raise_for_status()
             data = resp.json()
+            if "data" not in data:
+                raise ValueError("no data in the response")
         except Exception as exc:
             _LOGGER.warning("Usage history fetch failed: %s", exc)
-            return []
+            return None
 
         tag_usage: list = (data.get("data") or {}).get("tag_usage") or []
         if not tag_usage:
@@ -493,14 +502,10 @@ class EasyPassScraper:
                 results.append(card)
                 _LOGGER.debug("Parsed card: %s", card)
 
-        # Reward points from the parallel dropdown list (index matches card position)
-        for i, card in enumerate(results):
-            if i < len(dropdown):
-                raw_points = dropdown[i].get("Reward_Point")
-                try:
-                    card.reward_points = int(raw_points) if raw_points is not None else None
-                except (ValueError, TypeError):
-                    card.reward_points = None
+        # Reward points are only in the dropdown list, which can be in another order
+        points = {c.get("SmartcardID"): _to_int(c.get("Reward_Point")) for c in dropdown}
+        for card in results:
+            card.reward_points = points.get(card.serial_number)
 
         _LOGGER.debug("Total cards parsed: %d", len(results))
         return results

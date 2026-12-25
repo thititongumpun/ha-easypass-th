@@ -118,9 +118,7 @@ class EasyPassSensorBase(CoordinatorEntity[EasyPassCoordinator], SensorEntity):
             name=f"Easy Pass – {plate}",
             manufacturer=MANUFACTURER,
             model="Easy Pass Card",
-            sw_version="1.0.0",
             serial_number=card.serial_number if card else None,
-            via_device=(DOMAIN, self._entry.entry_id),
         )
 
     @property
@@ -280,7 +278,7 @@ class EasyPassMonthlySpendSensor(EasyPassSensorBase):
         card = self._card
         if card is None:
             return None
-        return card.monthly_toll_spend if card.usage_history else None
+        return card.monthly_toll_spend if card.usage_loaded else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

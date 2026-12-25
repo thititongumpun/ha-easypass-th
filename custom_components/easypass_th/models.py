@@ -62,6 +62,7 @@ class EasyPassCard:
     last_topup_amount: Optional[float] = None
     cust_acct_id: str = ""          # account ID used for usage history API
     usage_history: list = field(default_factory=list)  # list[EasyPassTransaction]
+    usage_loaded: bool = False      # the history was read at least once, so an empty one means "none"
     reward_points: Optional[int] = None                # easyPassCardsDataDropdown.Reward_Point
     tag_status: Optional[int] = None    # TagStatus
     tag_status_text: str = ""           # TagStatusText, e.g. "บัตรพร้อมใช้งาน"
