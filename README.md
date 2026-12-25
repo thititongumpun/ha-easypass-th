@@ -406,7 +406,7 @@ Login → get-all API ──► balance, reward points, license plate,
 - Home Assistant 2024.1+
 - [Mushroom Cards](https://github.com/piitaya/lovelace-mushroom) (optional, for dashboard examples)
 - [auto-entities](https://github.com/thomasloven/lovelace-auto-entities) (optional, for the multi-card dashboard)
-- Python packages (auto-installed by HA on first load): `requests`, `beautifulsoup4`, `lxml`
+- Python packages (auto-installed by HA on first load): `beautifulsoup4`, `lxml` (`requests` ships with HA)
 
 ---
 

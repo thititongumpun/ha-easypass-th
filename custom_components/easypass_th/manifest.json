@@ -1,17 +1,18 @@
 {
   "domain": "easypass_th",
   "name": "Thailand Easy Pass",
-  "version": "1.0.9",
-  "documentation": "https://github.com/thititongumpun/ha-easypass-th",
-  "issue_tracker": "https://github.com/thititongumpun/ha-easypass-th/issues",
-  "codeowners": ["@thititongumpun"],
+  "after_dependencies": [],
+  "codeowners": [
+    "@thititongumpun"
+  ],
   "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/thititongumpun/ha-easypass-th",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/thititongumpun/ha-easypass-th/issues",
   "requirements": [
-    "requests>=2.31.0",
     "beautifulsoup4>=4.12.0",
     "lxml>=4.9.0"
   ],
-  "dependencies": [],
-  "after_dependencies": []
+  "version": "1.0.9"
 }
