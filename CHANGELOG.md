@@ -7,6 +7,15 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- A changed password found at Home Assistant startup now asks for the new password. Before, setup kept retrying the old password and never asked.
+- Opening the re-authentication form no longer logs in once more with the old password.
+- Accounts that use Social/Google login now see their own message during setup, instead of "Cannot connect".
+
+---
+
 ## [1.0.9] - 2026-12-19
 
 ### Removed

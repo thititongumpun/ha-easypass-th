@@ -109,8 +109,8 @@ class EasyPassScraper:
                     MAX_LOGIN_RETRIES,
                 )
                 self._session = None
-            except EasyPassAuthError:
-                raise  # Bad credentials – no point retrying
+            except (EasyPassAuthError, EasyPassSocialLoginError):
+                raise  # Bad credentials or unsupported account – no point retrying
             except Exception as exc:
                 _LOGGER.warning("fetch_cards attempt %d failed: %s", attempt + 1, exc)
                 self._session = None

@@ -16,7 +16,6 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import DOMAIN, SERVICE_REFRESH
 from .coordinator import EasyPassCoordinator
@@ -32,12 +31,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     coordinator = EasyPassCoordinator(hass, entry)
 
-    # First refresh: raises ConfigEntryNotReady on connection failure so HA
-    # will retry setup automatically (with exponential back-off).
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except Exception as exc:
-        raise ConfigEntryNotReady(f"Unable to connect to Easy Pass: {exc}") from exc
+    # Raises ConfigEntryNotReady on connection failure (HA retries with back-off) and
+    # ConfigEntryAuthFailed on a rejected password (HA stops and asks for a new one).
+    # Do not wrap it: a wrapped auth failure retries the wrong password forever.
+    await coordinator.async_config_entry_first_refresh()
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 

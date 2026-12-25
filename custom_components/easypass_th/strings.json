@@ -13,9 +13,9 @@
           "password": "Your Easy Pass account password"
         }
       },
-      "reauth": {
+      "reauth_confirm": {
         "title": "Re-authenticate Easy Pass",
-        "description": "Your Easy Pass session has expired. Please enter the password for **{username}** again.",
+        "description": "Easy Pass rejected the saved password. Enter the current password for **{username}**.",
         "data": {
           "password": "Password"
         }
