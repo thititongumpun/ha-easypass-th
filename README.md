@@ -15,6 +15,15 @@ Supports **multiple cards** on a single account — each card appears as its own
 
 ---
 
+## What's new in 1.0.10
+
+| # | Change | Details |
+|---|--------|---------|
+| 1 | **Asks for the new password** | After a password change on the portal, Home Assistant now asks for the new one at startup instead of retrying the old one |
+| 2 | **Steadier sensors** | One failed history request no longer turns monthly spend, last toll and last top-up unknown, and monthly spend shows 0 in a month without tolls |
+| 3 | **Right reward points per card** | Points are matched by card serial number instead of list position |
+| 4 | **Logs safe to share** | No names, plates, card numbers, account IDs or raw portal responses in the logs |
+
 ## What's new in 1.0.9
 
 | # | Change | Details |
