@@ -40,6 +40,7 @@ from .scraper import (
     EasyPassAuthError,
     EasyPassConnectionError,
     EasyPassScraper,
+    EasyPassSocialLoginError,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,6 +59,7 @@ class EasyPassCoordinator(DataUpdateCoordinator[list[EasyPassCard]]):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=f"{DOMAIN}_{entry.entry_id}",
             update_interval=timedelta(minutes=DEFAULT_SCAN_INTERVAL_MINUTES),
         )
@@ -78,6 +80,9 @@ class EasyPassCoordinator(DataUpdateCoordinator[list[EasyPassCard]]):
         except EasyPassConnectionError as exc:
             # Temporary failure – coordinator will retry at next interval
             raise UpdateFailed(f"Connection error: {exc}") from exc
+        except EasyPassSocialLoginError as exc:
+            # An account that worked before gets HTML when the portal is down, so keep polling
+            raise UpdateFailed(str(exc)) from exc
 
         return cards
 

@@ -13,9 +13,9 @@
           "password": "รหัสผ่านบัญชี Easy Pass"
         }
       },
-      "reauth": {
+      "reauth_confirm": {
         "title": "ยืนยันตัวตน Easy Pass อีกครั้ง",
-        "description": "Session หมดอายุ กรุณากรอกรหัสผ่านสำหรับ **{username}** ใหม่อีกครั้ง",
+        "description": "Easy Pass ไม่รับรหัสผ่านที่บันทึกไว้ กรุณากรอกรหัสผ่านปัจจุบันของ **{username}**",
         "data": {
           "password": "รหัสผ่าน"
         }
