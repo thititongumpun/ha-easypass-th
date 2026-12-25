@@ -27,7 +27,8 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: .github/workflows/ci.yml
-      - run: pip install pytest-homeassistant beautifulsoup4 lxml
+      # [bluetooth] pins habluetooth, which the plugin patches; a newer one breaks every test.
+      - run: pip install 'pytest-homeassistant[bluetooth]' beautifulsoup4 lxml
       - run: python -m pytest -q
 
   hassfest:
